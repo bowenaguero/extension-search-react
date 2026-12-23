@@ -2,6 +2,8 @@ import { MAX_EXTENSION_IDS, parseExtensionIds } from '@/lib/extensions/ids';
 import type { ExtensionResult, LookupResponse } from '@/types/extension';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+class RateLimitError extends Error {}
+
 async function requestLookup(
   ids: string[],
   signal: AbortSignal,
@@ -12,6 +14,7 @@ async function requestLookup(
     body: JSON.stringify({ ids }),
     signal,
   });
+  if (response.status === 429) throw new RateLimitError('Rate limited');
   if (!response.ok) {
     throw new Error(`Lookup failed with status ${response.status}`);
   }
@@ -61,7 +64,11 @@ export function useExtensionLookup() {
     } catch (cause) {
       if (request.signal.aborted) return;
       console.error('Extension lookup failed:', cause);
-      setError('Could not look up these extensions. Try again.');
+      setError(
+        cause instanceof RateLimitError
+          ? 'Too many lookups in a short time. Wait a minute, then try again.'
+          : 'Could not look up these extensions. Try again.',
+      );
     } finally {
       if (!request.signal.aborted) setLoading(false);
     }

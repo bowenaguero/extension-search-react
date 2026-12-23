@@ -1,94 +1,75 @@
-import { STORES, type Store } from './stores';
+import { readAnswer, saveAnswer } from './cache';
+import { STORES } from './stores';
 import type { ExtensionResult } from '@/types/extension';
-import { Parser } from 'htmlparser2';
 
-const REQUEST_TIMEOUT_MS = 10_000;
-/** IDs checked at once. Each one makes a request to every store. */
+/** For one store's answer about one ID. */
+const STORE_TIMEOUT_MS = 10_000;
+/** For the whole list. IDs not answered by then are reported as errors. */
+export const LOOKUP_TIMEOUT_MS = 40_000;
+/** IDs checked at once. Each one asks one store at a time. */
 const CONCURRENT_LOOKUPS = 10;
 
-/** The document's title. Inline SVG icons have <title> elements too. */
-function readPageTitle(html: string): string {
-  let title = '';
-  let inTitle = false;
-  const parser = new Parser({
-    onopentagname(name) {
-      inTitle = name === 'title';
-    },
-    ontext(text) {
-      if (inTitle) title += text;
-    },
-    onclosetag(name) {
-      if (name === 'title') parser.pause();
-    },
-  });
-  parser.end(html);
-  return title.trim();
+/** Asks each store in turn, until one lists the extension. */
+async function askStores(
+  id: string,
+  signal: AbortSignal,
+): Promise<ExtensionResult> {
+  let failed = false;
+
+  for (const store of STORES) {
+    if (signal.aborted) return { id, status: 'error' };
+    try {
+      const title = await store.findTitle(
+        id,
+        AbortSignal.any([signal, AbortSignal.timeout(STORE_TIMEOUT_MS)]),
+      );
+      if (title === null) continue;
+
+      const url = store.listingUrl(id);
+      const result = {
+        id,
+        status: 'found',
+        title,
+        store: store.name,
+        url,
+      } as const;
+      // An earlier store may list it too, so ask that one again next time.
+      if (!failed) await saveAnswer(result);
+      return result;
+    } catch (error) {
+      failed = true;
+      if (!signal.aborted) {
+        console.error(`Lookup of ${id} in ${store.name} failed:`, error);
+      }
+    }
+  }
+
+  if (failed) return { id, status: 'error' };
+  const result = { id, status: 'not_found' } as const;
+  await saveAnswer(result);
+  return result;
 }
 
 /**
- * Reads the extension's name from a listing page, or null if the page is the
- * store's "no such listing" page.
+ * Looks up each ID, asking the stores only about those without a recent
+ * answer. Results are in the order of `ids`. Aborting `signal` stops the work.
  */
-export function parseListingTitle(html: string, store: Store): string | null {
-  const title = readPageTitle(html);
-  if (title === store.pageTitle) return null;
-
-  const suffix = ` - ${store.pageTitle}`;
-  if (!title.endsWith(suffix)) {
-    // A consent page, an error page or a redesign: not proof of a listing.
-    throw new Error(`${store.name} returned an unexpected page: "${title}"`);
-  }
-  return title.slice(0, -suffix.length);
-}
-
-async function lookupInStore(
-  id: string,
-  store: Store,
-): Promise<ExtensionResult> {
-  const url = store.listingUrl(id);
-  try {
-    const response = await fetch(url, {
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    });
-    if (response.status === 404) return { id, status: 'not_found' };
-    if (!response.ok) {
-      throw new Error(`${store.name} responded with ${response.status}`);
-    }
-
-    const title = parseListingTitle(await response.text(), store);
-    return title === null
-      ? { id, status: 'not_found' }
-      : { id, status: 'found', title, store: store.name, url };
-  } catch (error) {
-    console.error(`Lookup of ${id} in ${store.name} failed:`, error);
-    return { id, status: 'error' };
-  }
-}
-
-async function lookupExtension(id: string): Promise<ExtensionResult> {
-  const results = await Promise.all(
-    STORES.map((store) => lookupInStore(id, store)),
-  );
-  return (
-    results.find((result) => result.status === 'found') ??
-    results.find((result) => result.status === 'error') ?? {
-      id,
-      status: 'not_found',
-    }
-  );
-}
-
-/** Looks up each ID in every store. Results are in the order of `ids`. */
 export async function lookupExtensions(
   ids: string[],
+  signal?: AbortSignal,
 ): Promise<ExtensionResult[]> {
+  const deadline = AbortSignal.timeout(LOOKUP_TIMEOUT_MS);
+  const stop = signal ? AbortSignal.any([signal, deadline]) : deadline;
   const results = new Array<ExtensionResult>(ids.length);
   let next = 0;
 
   async function worker() {
     while (next < ids.length) {
       const index = next++;
-      results[index] = await lookupExtension(ids[index]);
+      const id = ids[index];
+      results[index] = stop.aborted
+        ? { id, status: 'error' }
+        : ((await readAnswer(id)) ?? (await askStores(id, stop)));
     }
   }
 

@@ -7,9 +7,13 @@ vi.mock('@/lib/extensions/lookup', () => ({ lookupExtensions: vi.fn() }));
 
 const ID = 'abcdefghijklmnopabcdefghijklmnop';
 
-const post = (body: string) =>
+const post = (body: string, headers?: HeadersInit) =>
   POST(
-    new Request('http://localhost/api/extensions', { method: 'POST', body }),
+    new Request('http://localhost/api/extensions', {
+      method: 'POST',
+      body,
+      headers,
+    }),
   );
 
 /** Distinct valid IDs. */
@@ -35,7 +39,10 @@ describe('POST /api/extensions', () => {
     expect(await response.json()).toEqual({
       results: [{ id: ID, status: 'not_found' }],
     });
-    expect(lookupExtensions).toHaveBeenCalledExactlyOnceWith([ID]);
+    expect(lookupExtensions).toHaveBeenCalledExactlyOnceWith(
+      [ID],
+      expect.any(AbortSignal),
+    );
   });
 
   it('accepts the maximum number of IDs', async () => {
@@ -57,5 +64,20 @@ describe('POST /api/extensions', () => {
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: expect.any(String) });
     expect(lookupExtensions).not.toHaveBeenCalled();
+  });
+
+  it('refuses requests made by other websites', async () => {
+    const response = await post(JSON.stringify({ ids: [ID] }), {
+      'Sec-Fetch-Site': 'cross-site',
+    });
+    expect(response.status).toBe(403);
+    expect(lookupExtensions).not.toHaveBeenCalled();
+  });
+
+  it("accepts the app's own requests", async () => {
+    const response = await post(JSON.stringify({ ids: [ID] }), {
+      'Sec-Fetch-Site': 'same-origin',
+    });
+    expect(response.status).toBe(200);
   });
 });
