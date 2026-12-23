@@ -1,101 +1,73 @@
-import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
-import type { ExtensionResult, StoreName } from '@/types/extension';
-import { X } from 'lucide-react';
-import Image from 'next/image';
-import Link from 'next/link';
+import StoreBadge from './StoreBadge';
+import { missingReason } from './result-text';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import type { ExtensionResult } from '@/types/extension';
+import { ExternalLink } from 'lucide-react';
 
-const STORE_LOGOS: Record<StoreName, string> = {
-  Chrome: '/images/Chrome_Logo.svg',
-  Edge: '/images/Edge_Logo.svg',
-};
+const HEAD = 'px-3 text-xs font-medium text-gray-400';
 
-interface ResultsTableProps {
+export default function ResultsTable({
+  results,
+}: {
   results: ExtensionResult[];
-}
-
-export default function ResultsTable({ results }: ResultsTableProps) {
+}) {
   return (
-    <Table>
-      <TableBody>
-        {results.map((data) => (
-          <TableRow key={data.id}>
-            {data.status === 'found' ? (
-              <>
-                {/* Logo Column - Fixed width, always visible */}
-                <TableCell className="w-12 min-w-12 md:w-16 md:min-w-16">
-                  <div className="flex items-center justify-center p-1">
-                    <Image
-                      src={STORE_LOGOS[data.store]}
-                      alt={data.store}
-                      height={20}
-                      width={20}
-                    />
-                  </div>
-                </TableCell>
-
-                {/* ID Column - Fixed width */}
-                <TableCell className="w-40 min-w-40 md:w-64 md:min-w-64">
-                  <div className="flex items-center justify-start p-1 min-w-0">
-                    <Link
-                      href={data.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="truncate block text-primary hover:underline dark:text-primary/90"
-                      title={data.id}
-                    >
-                      {data.id}
-                    </Link>
-                  </div>
-                </TableCell>
-
-                {/* Title Column - Flexible width with ellipsis */}
-                <TableCell className="flex-1 min-w-0">
-                  <div className="flex items-center justify-start p-1 min-w-0">
-                    <Link
-                      href={data.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="truncate block text-primary hover:underline dark:text-primary/90"
-                      title={data.title}
-                    >
-                      {data.title}
-                    </Link>
-                  </div>
-                </TableCell>
-              </>
-            ) : (
-              <>
-                {/* Not Found - Logo Column */}
-                <TableCell className="w-12 min-w-12 md:w-16 md:min-w-16">
-                  <div className="flex items-center justify-center">
-                    <X
-                      className="h-4 w-4 text-destructive"
-                      data-testid="not-found-icon"
-                    />
-                  </div>
-                </TableCell>
-
-                {/* Not Found - ID Column */}
-                <TableCell className="w-40 min-w-40 md:w-64 md:min-w-64">
-                  <div className="flex items-center justify-start p-1 min-w-0">
-                    <span
-                      className="truncate block text-left text-destructive"
-                      title={data.id}
-                    >
-                      {data.id}
-                    </span>
-                  </div>
-                </TableCell>
-
-                {/* Not Found - Title Column */}
-                <TableCell className="flex-1 min-w-0 text-left text-destructive">
-                  {data.status === 'error' ? 'Could not check' : 'Not Found'}
-                </TableCell>
-              </>
-            )}
+    <div className="overflow-hidden rounded-md border border-white/8 bg-gray-950">
+      <Table aria-label="Extensions">
+        <TableHeader>
+          <TableRow className="border-white/8 hover:bg-transparent">
+            <TableHead className={`w-32 ${HEAD}`}>Store</TableHead>
+            <TableHead className={`w-80 ${HEAD}`}>Extension ID</TableHead>
+            <TableHead className={HEAD}>Name</TableHead>
           </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+        </TableHeader>
+        <TableBody>
+          {results.map((result) => (
+            <TableRow
+              key={result.id}
+              className="border-white/10 hover:bg-white/[0.035]"
+            >
+              <TableCell className="px-3 py-1.5">
+                <StoreBadge result={result} />
+              </TableCell>
+              <TableCell
+                className={`truncate px-3 py-1.5 font-mono text-[13px] ${result.status === 'found' ? 'text-gray-100' : 'text-gray-400'}`}
+                title={result.id}
+              >
+                {result.id}
+              </TableCell>
+              <TableCell className="px-3 py-1.5 text-sm">
+                {result.status === 'found' ? (
+                  <a
+                    href={result.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={result.title}
+                    className="inline-flex max-w-full items-center gap-1.5 rounded-sm text-gray-100 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-200"
+                  >
+                    <span className="truncate">{result.title}</span>
+                    <ExternalLink
+                      className="size-3.5 shrink-0 text-gray-500"
+                      aria-hidden="true"
+                    />
+                  </a>
+                ) : (
+                  <span className="block truncate text-gray-400">
+                    {missingReason(result.status)}
+                  </span>
+                )}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
   );
 }
