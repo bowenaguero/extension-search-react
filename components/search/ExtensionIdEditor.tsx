@@ -4,8 +4,6 @@ import { editorTheme, extensionIdHighlighter } from './editor-extensions';
 import { cn } from '@/lib/utils';
 import { EditorView, lineNumbers } from '@codemirror/view';
 import CodeMirror from '@uiw/react-codemirror';
-import { ClipboardPaste } from 'lucide-react';
-import { useMemo } from 'react';
 
 interface ExtensionIdEditorProps {
   value: string;
@@ -42,53 +40,35 @@ const BASIC_SETUP = {
   lintKeymap: false,
 };
 
-/** Backtrack's drop zone, except you can also type and paste into it. */
+const LINE_NUMBERS = [lineNumbers(), ...BASE_EXTENSIONS];
+
 export default function ExtensionIdEditor({
   value,
   onChange,
   readOnly = false,
   invalid = false,
 }: ExtensionIdEditorProps) {
-  const empty = value.length === 0;
-  const extensions = useMemo(
-    () => (empty ? BASE_EXTENSIONS : [lineNumbers(), ...BASE_EXTENSIONS]),
-    [empty],
-  );
-
   return (
     <div
       className={cn(
-        'relative h-[200px] w-full overflow-hidden rounded-lg border-2 border-dashed bg-gray-900 text-left transition-colors duration-200 focus-within:border-gray-300 sm:h-[250px] md:h-[300px]',
-        empty ? 'border-gray-500 hover:border-gray-300' : 'border-white/15',
-        invalid && 'border-red-400/70 focus-within:border-red-400',
-        readOnly && 'opacity-60',
+        'h-48 overflow-hidden rounded-lg border border-input bg-background transition-colors focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/30 lg:h-auto lg:min-h-40 lg:flex-1',
+        invalid &&
+          'border-destructive focus-within:border-destructive focus-within:ring-destructive/30',
+        readOnly && 'opacity-70',
       )}
     >
       <CodeMirror
         value={value}
         onChange={onChange}
         readOnly={readOnly}
+        placeholder="One ID per line, or any text with IDs in it. You can drop a text file here too."
         theme="none"
         indentWithTab={false}
-        extensions={extensions}
+        extensions={value ? LINE_NUMBERS : BASE_EXTENSIONS}
         basicSetup={BASIC_SETUP}
         className="h-full text-[13px]"
         height="100%"
       />
-      {empty && (
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center">
-          <ClipboardPaste
-            className="size-10 text-gray-300"
-            aria-hidden="true"
-          />
-          <p className="text-sm text-gray-400">
-            Paste extension IDs or drop a text file
-            <span className="mt-1 block text-xs text-gray-500">
-              Any text works. IDs are picked out for you
-            </span>
-          </p>
-        </div>
-      )}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { copyToClipboard } from '@/lib/clipboard';
 import { Copy, FolderOpen, Trash2 } from 'lucide-react';
 import { type ChangeEvent, type ComponentProps, useRef } from 'react';
@@ -10,15 +11,16 @@ const MAX_FILE_BYTES = 10_000;
 interface SearchActionsProps {
   ids: string[];
   hasText: boolean;
+  disabled: boolean;
   onLoadText: (text: string) => void;
   onClear: () => void;
 }
 
-function PillButton(props: ComponentProps<'button'>) {
+function ActionButton(props: ComponentProps<typeof Button>) {
   return (
-    <button
-      type="button"
-      className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm text-gray-400 hover:bg-white/[0.06] hover:text-gray-200 focus-visible:ring-2 focus-visible:ring-gray-300 focus-visible:outline-none motion-safe:transition-colors [&_svg]:size-4"
+    <Button
+      variant="ghost"
+      className="h-11 px-2.5 font-normal text-muted-foreground lg:h-9"
       {...props}
     />
   );
@@ -27,6 +29,7 @@ function PillButton(props: ComponentProps<'button'>) {
 export default function SearchActions({
   ids,
   hasText,
+  disabled,
   onLoadText,
   onClear,
 }: SearchActionsProps) {
@@ -49,11 +52,14 @@ export default function SearchActions({
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-1 gap-y-2">
-      <PillButton onClick={() => inputRef.current?.click()}>
+    <div className="-mx-2.5 flex flex-wrap items-center gap-x-1">
+      <ActionButton
+        disabled={disabled}
+        onClick={() => inputRef.current?.click()}
+      >
         <FolderOpen aria-hidden="true" />
         Choose a file
-      </PillButton>
+      </ActionButton>
       <input
         ref={inputRef}
         type="file"
@@ -62,16 +68,16 @@ export default function SearchActions({
         onChange={readFile}
       />
       {ids.length > 0 && (
-        <PillButton onClick={copyIds}>
+        <ActionButton disabled={disabled} onClick={copyIds}>
           <Copy aria-hidden="true" />
           Copy IDs
-        </PillButton>
+        </ActionButton>
       )}
       {hasText && (
-        <PillButton onClick={onClear}>
+        <ActionButton disabled={disabled} onClick={onClear}>
           <Trash2 aria-hidden="true" />
           Clear
-        </PillButton>
+        </ActionButton>
       )}
     </div>
   );

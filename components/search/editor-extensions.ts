@@ -1,3 +1,4 @@
+import { hueOf } from '@/components/extension/fingerprint';
 import { EXTENSION_ID_REGEX } from '@/lib/extensions/ids';
 import {
   Decoration,
@@ -10,10 +11,14 @@ import {
 
 const matcher = new MatchDecorator({
   regexp: EXTENSION_ID_REGEX,
-  decoration: Decoration.mark({ class: 'cm-extension-id' }),
+  decoration: ([id]) =>
+    Decoration.mark({
+      class: 'cm-extension-id',
+      attributes: { style: `--id-hue: ${hueOf(id)}` },
+    }),
 });
 
-/** Colors every valid extension ID in the text. */
+/** Gives every valid extension ID in the text its own color. */
 export const extensionIdHighlighter = ViewPlugin.fromClass(
   class {
     decorations: DecorationSet;
@@ -29,31 +34,31 @@ export const extensionIdHighlighter = ViewPlugin.fromClass(
   { decorations: (plugin) => plugin.decorations },
 );
 
-export const editorTheme = EditorView.theme(
-  {
-    '&.cm-editor': {
-      height: '100%',
-      backgroundColor: 'transparent',
-      color: 'var(--color-gray-300)',
-    },
-    '&.cm-focused': { outline: 'none' },
-    '.cm-scroller': { fontFamily: 'var(--font-geist-mono), monospace' },
-    '.cm-content': {
-      padding: '10px 0',
-      caretColor: 'var(--color-gray-50)',
-    },
-    '.cm-line': { padding: '0 12px' },
-    '.cm-extension-id': { color: '#6ee7b7' },
-    '.cm-gutters': { backgroundColor: 'transparent', border: 'none' },
-    '.cm-lineNumbers .cm-gutterElement': {
-      color: 'var(--color-gray-500)',
-      minWidth: '36px',
-      padding: '0 4px 0 8px',
-    },
-    '.cm-cursor': { borderLeftColor: 'var(--color-gray-50)' },
-    '&.cm-focused .cm-selectionBackground, .cm-selectionBackground': {
-      backgroundColor: 'rgb(255 255 255 / 0.16)',
-    },
+/** Colors come from CSS variables, so one theme covers light and dark. */
+export const editorTheme = EditorView.theme({
+  '&.cm-editor': { height: '100%', backgroundColor: 'transparent' },
+  '&.cm-focused': { outline: 'none' },
+  '.cm-scroller': { fontFamily: 'var(--font-spline-sans-mono), monospace' },
+  '.cm-content': { padding: '12px 0', caretColor: 'var(--foreground)' },
+  '.cm-line': { padding: '0 12px' },
+  '.cm-placeholder': {
+    color: 'var(--muted-foreground)',
+    fontFamily: 'var(--font-spline-sans), sans-serif',
+    fontSize: '14px',
+    whiteSpace: 'normal',
   },
-  { dark: true },
-);
+  '.cm-extension-id': { color: 'oklch(var(--id-text) var(--id-hue))' },
+  '.cm-gutters': {
+    backgroundColor: 'transparent',
+    border: 'none',
+    color: 'var(--muted-foreground)',
+  },
+  '.cm-lineNumbers .cm-gutterElement': {
+    minWidth: '36px',
+    padding: '0 4px 0 8px',
+  },
+  '.cm-cursor': { borderLeftColor: 'var(--foreground)' },
+  '&.cm-focused .cm-selectionBackground, .cm-selectionBackground': {
+    backgroundColor: 'color-mix(in oklab, var(--ring) 30%, transparent)',
+  },
+});

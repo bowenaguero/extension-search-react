@@ -1,4 +1,5 @@
 import { MAX_EXTENSION_IDS } from '@/lib/extensions/ids';
+import { cn } from '@/lib/utils';
 
 interface SearchStatusProps {
   text: string;
@@ -19,8 +20,16 @@ function statusMessage({ text, idCount, overLimit, error }: SearchStatusProps) {
 }
 
 export default function SearchStatus(props: SearchStatusProps) {
+  const problem = props.overLimit || Boolean(props.error);
+
   return (
-    <p aria-live="polite" className="min-h-6 text-sm text-gray-300">
+    <p
+      aria-live="polite"
+      className={cn(
+        'text-sm text-pretty not-empty:mb-3',
+        problem ? 'text-destructive' : 'text-muted-foreground',
+      )}
+    >
       {statusMessage(props)}
     </p>
   );

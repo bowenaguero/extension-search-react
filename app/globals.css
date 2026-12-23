@@ -1,94 +1,65 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-/* Dark only, like Backtrack. The class on <html> keeps shadcn dark: variants on. */
 @custom-variant dark (&:is(.dark *));
 
-@theme {
-  /* Backtrack's gray scale */
-  --color-gray-50: #fafafa;
-  --color-gray-100: #f4f4f5;
-  --color-gray-200: #e4e4e7;
-  --color-gray-300: #d4d4d8;
-  --color-gray-400: #a1a1aa;
-  --color-gray-500: #8d8d97;
-  --color-gray-600: #52525b;
-  --color-gray-700: #3f3f46;
-  --color-gray-800: #27272a;
-  --color-gray-900: #18181b;
-  --color-gray-950: #09090b;
+/*
+ * The interface is neutral. Color belongs to the extensions: each ID gets its
+ * own hue (--id-hue), and the --id-* values below set how strong it looks.
+ */
+:root {
+  color-scheme: light;
+  --radius: 0.5rem;
+  --background: #f3f5fa;
+  --foreground: #1a2030;
+  --card: #ffffff;
+  --card-foreground: #1a2030;
+  --primary: #1a2030;
+  --primary-foreground: #f6f8fc;
+  --muted: #e6eaf2;
+  --muted-foreground: #586278;
+  --accent: #e6eaf2;
+  --accent-foreground: #1a2030;
+  --destructive: #b3261e;
+  --border: #d5dce8;
+  --input: #8490a7;
+  --ring: #2f5fd8;
+  --popover: #ffffff;
+  --popover-foreground: #1a2030;
+  --id-text: 0.46 0.13;
+  --id-tile: 0.93 0.035;
+  --id-cell: 0.55 0.15;
 }
 
-html {
+.dark {
   color-scheme: dark;
-}
-
-.network-mask {
-  mask-image:
-    radial-gradient(ellipse 55% 50% at 50% 48%, rgb(0 0 0 / 0.3), #000 85%),
-    linear-gradient(to bottom, transparent, #000 12%);
-  mask-composite: intersect;
-}
-
-@keyframes save-slide {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(250%);
-  }
-}
-
-@keyframes save-pulse {
-  0%,
-  100% {
-    opacity: 0.35;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-.save-indeterminate {
-  width: 40%;
-  animation: save-slide 1.2s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .save-indeterminate {
-    width: 100%;
-    transform: none;
-    animation: save-pulse 1.4s ease-in-out infinite;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .rise-in {
-    animation: rise-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+  --background: #1b202c;
+  --foreground: #eef1f8;
+  --card: #232938;
+  --card-foreground: #eef1f8;
+  --primary: #eef1f8;
+  --primary-foreground: #1b202c;
+  --muted: #2e3547;
+  --muted-foreground: #a4aec2;
+  --accent: #2e3547;
+  --accent-foreground: #eef1f8;
+  --destructive: #ff9d92;
+  --border: #353d50;
+  --input: #76829c;
+  --ring: #8db0ff;
+  --popover: #232938;
+  --popover-foreground: #eef1f8;
+  --id-text: 0.82 0.1;
+  --id-tile: 0.33 0.05;
+  --id-cell: 0.8 0.13;
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-spline-sans);
+  --font-mono: var(--font-spline-sans-mono);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -97,8 +68,6 @@ html {
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
@@ -107,28 +76,6 @@ html {
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-}
-
-:root {
-  --radius: 0.625rem;
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
 }
 
 @layer base {
@@ -140,7 +87,45 @@ html {
   }
 }
 
-::selection {
-  background-color: #a0aec0;
-  color: white;
+.fingerprint-tile {
+  fill: oklch(var(--id-tile) var(--id-hue));
+}
+
+.fingerprint-cell {
+  fill: oklch(var(--id-cell) var(--id-hue));
+}
+
+.checking-bar {
+  background: var(--muted);
+  animation: checking 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes checking {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* Names wipe in down the list when a lookup returns. */
+.resolve {
+  animation: resolve 260ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes resolve {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checking-bar,
+  .resolve {
+    animation: none;
+  }
 }
