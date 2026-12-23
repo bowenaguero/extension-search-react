@@ -2,11 +2,22 @@ import { isExtensionId, MAX_EXTENSION_IDS } from '@/lib/extensions/ids';
 import { lookupExtensions } from '@/lib/extensions/lookup';
 import type { LookupResponse } from '@/types/extension';
 
-function badRequest(error: string) {
-  return Response.json({ error }, { status: 400 });
+/** In seconds. Leaves room to answer after `LOOKUP_TIMEOUT_MS`. */
+export const maxDuration = 60;
+
+function refuse(status: number, error: string) {
+  return Response.json({ error }, { status });
 }
 
+const badRequest = (error: string) => refuse(400, error);
+
 export async function POST(request: Request) {
+  // Browsers set this header and pages cannot change it. Without the check,
+  // any site could spend its visitors' rate limits on lookups.
+  if (request.headers.get('sec-fetch-site') === 'cross-site') {
+    return refuse(403, 'Requests from other websites are not allowed.');
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -25,7 +36,7 @@ export async function POST(request: Request) {
   }
 
   const response: LookupResponse = {
-    results: await lookupExtensions(uniqueIds),
+    results: await lookupExtensions(uniqueIds, request.signal),
   };
   return Response.json(response);
 }

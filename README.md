@@ -63,7 +63,7 @@ You get one result per unique ID, in the order you sent them:
 }
 ```
 
-`status` is `found`, `not_found`, or `error`. Only `found` results have a `title`, `store`, and `url`. An invalid ID, or more than 100 of them, returns status 400 with an `error` message.
+`status` is `found`, `not_found`, or `error`. Only `found` results have a `title`, `store`, and `url`. An invalid ID, or more than 100 of them, returns status 400 with an `error` message. Requests made by other websites' pages are refused with status 403. Answers can be up to a day old.
 
 ## Development
 
@@ -106,4 +106,4 @@ Built with [Next.js](https://nextjs.org) 16, React 19, TypeScript, and [Tailwind
 
 ## Privacy
 
-The IDs found in your text are sent to the Extension Search server, which requests their pages from the two stores. The rest of your text stays in your browser. The app has no database and saves no lookups. If a store fails to answer, the ID is written to the server's error log.
+The IDs found in your text are sent to the Extension Search server, which asks the two stores about them. The rest of your text stays in your browser. The stores' answers are cached, for up to a day if the extension is listed and up to an hour if it is not, so that repeat lookups do not reach the stores again. A cached answer holds the ID and its listing, and nothing about who asked. If a store fails to answer, the ID is written to the server's error log.

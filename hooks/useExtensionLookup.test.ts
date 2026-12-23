@@ -63,6 +63,17 @@ describe('useExtensionLookup', () => {
     expect(result.current.loading).toBe(false);
   });
 
+  it('says to wait when there were too many lookups', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(null, { status: 429 })),
+    );
+    const { result } = setup(ID);
+
+    await act(() => result.current.submit());
+    expect(result.current.error).toMatch(/wait a minute/i);
+  });
+
   it('ignores the answer to a lookup that was cleared', async () => {
     let answer!: (response: Response) => void;
     vi.stubGlobal(
