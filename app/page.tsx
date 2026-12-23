@@ -1,21 +1,24 @@
 'use client';
 
-import ResultsPanel from '@/components/results/ResultsPanel';
-import SearchPanel from '@/components/search/SearchPanel';
-import { useExtensionLookup } from '@/hooks/useExtensionLookup';
+import ExtensionInput from '@/components/ExtensionInput';
+import ExtensionList from '@/components/ExtensionList';
+import ListActions from '@/components/ListActions';
+import { siteConfig } from '@/config/site';
+import { useExtensionList } from '@/hooks/useExtensionList';
 
 export default function Home() {
-  const lookup = useExtensionLookup();
+  const { items, add, retry, clear } = useExtensionList();
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[26rem_minmax(0,1fr)]">
-      <SearchPanel lookup={lookup} />
-      <ResultsPanel
-        ids={lookup.ids}
-        results={lookup.results}
-        loading={lookup.loading}
-        onLoadExample={lookup.setText}
-      />
-    </div>
+    <main className="mx-auto w-full max-w-2xl px-5 pt-[14vh] pb-16">
+      <h1 className="text-xl font-medium tracking-tight">{siteConfig.name}</h1>
+      <ExtensionInput onAdd={add} />
+      {items.length > 0 && (
+        <>
+          <ListActions items={items} onRetry={retry} onClear={clear} />
+          <ExtensionList items={items} />
+        </>
+      )}
+    </main>
   );
 }

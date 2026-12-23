@@ -1,25 +1,16 @@
 import './globals.css';
-import { Toaster } from '@/components/ui/sonner';
 import { siteConfig } from '@/config/site';
 import type { Metadata, Viewport } from 'next';
-import { ThemeProvider } from 'next-themes';
-import { Spline_Sans, Spline_Sans_Mono } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 
-const sans = Spline_Sans({
-  variable: '--font-spline-sans',
-  subsets: ['latin'],
-});
-
-const mono = Spline_Sans_Mono({
-  variable: '--font-spline-sans-mono',
-  subsets: ['latin'],
-});
+const sans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
+const mono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f3f5fa' },
-    { media: '(prefers-color-scheme: dark)', color: '#1b202c' },
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#18181b' },
   ],
 };
 
@@ -30,22 +21,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${sans.variable} ${mono.variable}`}
-      suppressHydrationWarning
-    >
-      <body className="font-sans antialiased">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          {children}
-          <Toaster />
-        </ThemeProvider>
-      </body>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+      <body className="font-sans antialiased">{children}</body>
     </html>
   );
 }

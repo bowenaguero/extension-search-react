@@ -1,14 +1,14 @@
 # Extension Search React
 
-![alt text](screenshot.png)
+![The list of extensions, with the name and ID of each](screenshot.png)
 
 A web application built with Next.js and React for searching and displaying browser extension data.
 
 ## Usage
 
-Paste or upload any text that contains Chrome or Edge extension IDs, then submit. The app finds the IDs in the text (up to 100 at a time), looks each one up in the Chrome Web Store and Microsoft Edge Add-ons, and lists the names with links to the store pages. Results can be copied or downloaded as JSON.
+Paste Chrome or Edge extension IDs, or any text that contains them. You can also drop or open a text file. Each ID goes into the list and is looked up in the Chrome Web Store and Microsoft Edge Add-ons, and its name links to the store page. The list holds up to 100 extensions, and can be copied or downloaded as JSON.
 
-An ID that is in neither store is shown as not found. If a store could not be reached, the ID is shown as not checked instead.
+An ID that is in neither store is shown as not listed. If a store could not be reached, the ID is shown as not checked, and you can try it again.
 
 `example_extensions.txt` holds IDs to try.
 
@@ -57,9 +57,9 @@ npm run dev      # http://localhost:3000
 
 ```
 app/              The page and the /api/extensions route
-components/       search (ID input), results, and UI primitives
+components/       The ID input, the list and its actions
 config/site.ts    The product name and description
-hooks/            useExtensionLookup, the state behind the page
+hooks/            useExtensionList, the state behind the page
 lib/extensions/   ID parsing, store definitions and the store lookup
 types/            Types shared by the API and the UI
 ```
