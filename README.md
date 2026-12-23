@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/readme/logo.svg" alt="" width="72" height="72">
+
 # Extension Search
 
 **Paste browser extension IDs and see what they are.**
@@ -21,13 +23,13 @@ Browser policies, logs, and profile folders list extensions by ID, and `ddkjiahe
 - **Paste anything.** Drop in a log, a policy, or a plain list. The IDs are picked out of the text and duplicates are removed.
 - **Both stores at once.** Every ID is checked in the Chrome Web Store and Microsoft Edge Add-ons, and each match links to its store page.
 - **Clear about misses.** An ID that neither store lists is kept apart from one that could not be checked.
-- **Take the results with you.** Copy them or download them as JSON, or call the [API](#api) from a script.
+- **Take the results with you.** Copy them as a table that pastes into a ticket or spreadsheet, download them as JSON, or call the [API](#api) from a script.
 
 ## Quick start
 
 1. Open [extension-search.websec.tools](https://extension-search.websec.tools).
-2. Paste your IDs, or upload a text file of up to 10 KB. No IDs handy? Use [`example_extensions.txt`](example_extensions.txt).
-3. Choose **Submit**, then follow a link to the store, or copy or download the list.
+2. Paste your IDs, or drop text files of up to 5 MB each anywhere on the page. No IDs handy? Use [`example_extensions.txt`](example_extensions.txt).
+3. Choose **Submit**, or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>⌘</kbd>+<kbd>Enter</kbd> on a Mac). Then follow a name to its store page, or copy or download the list.
 
 | Result                  | What it means                                                                                   |
 | ----------------------- | ----------------------------------------------------------------------------------------------- |
