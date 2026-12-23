@@ -37,6 +37,7 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-extension-id: var(--extension-id);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -45,6 +46,8 @@
 
 :root {
   --radius: 0.625rem;
+  /* A recognized extension ID in the editor, and the logo. */
+  --extension-id: hsl(142 76% 32%);
   --background: oklch(1 0 0);
   --foreground: oklch(0.129 0.042 264.695);
   --card: oklch(1 0 0);
@@ -79,6 +82,7 @@
 }
 
 .dark {
+  --extension-id: hsl(142 69% 58%);
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
   --card: oklch(0.208 0.042 265.755);

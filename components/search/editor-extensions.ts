@@ -44,8 +44,7 @@ const baseTheme = EditorView.baseTheme({
     fontSize: 'inherit',
   },
   '.cm-scroller': {
-    fontFamily:
-      'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+    fontFamily: 'var(--font-geist-mono), ui-monospace, monospace',
   },
   '.cm-content': {
     padding: '8px 0',
@@ -55,19 +54,18 @@ const baseTheme = EditorView.baseTheme({
   },
   // Extension ID highlighting (valid IDs)
   '.cm-extension-id': {
-    color: 'hsl(142, 76%, 36%)', // green-600
+    color: 'var(--extension-id)',
     fontWeight: '500',
   },
   // Line numbers
   '.cm-gutters': {
     backgroundColor: 'transparent',
     border: 'none',
-    paddingRight: '8px',
   },
   '.cm-lineNumbers .cm-gutterElement': {
     color: 'hsl(240, 5%, 64.9%)', // muted-foreground
-    minWidth: '32px',
-    paddingRight: '8px',
+    minWidth: '28px',
+    padding: '0 4px',
   },
   // Cursor
   '.cm-cursor': {
@@ -87,10 +85,6 @@ const darkTheme = EditorView.theme(
     },
     '.cm-content': {
       caretColor: 'hsl(240, 5%, 96%)', // foreground in dark mode
-    },
-    // Extension ID highlighting in dark mode
-    '.cm-extension-id': {
-      color: 'hsl(142, 69%, 58%)', // green-400
     },
     // Line numbers in dark mode
     '.cm-lineNumbers .cm-gutterElement': {

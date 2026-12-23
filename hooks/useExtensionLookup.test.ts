@@ -36,6 +36,12 @@ describe('useExtensionLookup', () => {
     });
   });
 
+  it('adds text after what is already there', () => {
+    const { result } = setup(`${ID}\n`);
+    act(() => result.current.addText('more'));
+    expect(result.current.text).toBe(`${ID}\nmore`);
+  });
+
   it('does nothing without IDs', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);

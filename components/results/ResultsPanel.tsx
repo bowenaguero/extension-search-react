@@ -1,34 +1,56 @@
-import ResultsTable from '@/components/results/ResultsTable';
-import ResultsToolbar from '@/components/results/ResultsToolbar';
+import ResultsTable from './ResultsTable';
+import ResultsToolbar from './ResultsToolbar';
 import type { ExtensionResult } from '@/types/extension';
 import { CircleAlert } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 
 interface ResultsPanelProps {
   results: ExtensionResult[];
+  loading: boolean;
   error: string | null;
   onClear: () => void;
 }
 
 export default function ResultsPanel({
   results,
+  loading,
   error,
   onClear,
 }: ResultsPanelProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const answered = results.length > 0 || error !== null;
+
+  // On phones the results sit below the editor, so bring them into view.
+  useEffect(() => {
+    if (answered) panelRef.current?.scrollIntoView();
+  }, [answered]);
+
   return (
     <div
-      className={`${results.length > 0 ? '' : 'hidden md:block'} flex h-full w-[80%] md:w-[35%] flex-col rounded-md border shadow-lg`}
+      ref={panelRef}
+      className="flex min-h-48 min-w-0 scroll-mt-4 flex-col overflow-hidden rounded-md border shadow-lg"
     >
       {results.length > 0 ? (
-        <div className="scrollbar-hide h-full w-full overflow-y-scroll">
+        <>
           <ResultsToolbar results={results} onClear={onClear} />
-          <ResultsTable results={results} />
-        </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <ResultsTable results={results} />
+          </div>
+        </>
       ) : (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-4 p-8">
-          <p className="text-md flex items-center gap-1">
-            <CircleAlert size="1em" />
-            {error ?? 'Submit extension IDs to view results.'}
-          </p>
+        <div className="flex flex-1 items-center justify-center p-8 text-center">
+          {error ? (
+            <p role="alert" className="text-destructive">
+              <CircleAlert className="mr-1.5 inline size-4 align-[-0.15em]" />
+              {error}
+            </p>
+          ) : (
+            <p role="status" className="text-muted-foreground">
+              {loading
+                ? 'Checking the Chrome and Edge stores…'
+                : 'Submit extension IDs to view results.'}
+            </p>
+          )}
         </div>
       )}
     </div>

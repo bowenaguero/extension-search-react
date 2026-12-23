@@ -7,40 +7,25 @@ import { toast } from 'sonner';
 
 interface SearchToolbarProps {
   ids: string[];
-  setText: (text: string) => void;
+  isEmpty: boolean;
+  onImport: (files: File[]) => void;
   onClear: () => void;
 }
 
 export default function SearchToolbar({
   ids,
-  setText,
+  isEmpty,
+  onImport,
   onClear,
 }: SearchToolbarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const handleUploadClick = () => {
-    if (inputRef.current) {
-      inputRef.current.click();
-    }
-  };
-
-  const handleClearExtensionIds = () => {
-    onClear();
-    toast.success('Extension IDs cleared');
-  };
-
-  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const files = [...(event.target.files ?? [])];
     // Let the same file be chosen again.
     event.target.value = '';
-    if (file) {
-      if (file.size > 10000) {
-        toast.error('File too large');
-        return;
-      }
-      setText(await file.text());
-    }
-  }
+    if (files.length > 0) onImport(files);
+  };
 
   const handleCopyExtensionIds = async () => {
     if (await copyToClipboard(ids.join('\n'))) {
@@ -51,23 +36,36 @@ export default function SearchToolbar({
   };
 
   return (
-    <div className="flex flex-row h-[6%] items-center justify-center gap-2 py-6 font-light">
-      <IconButton onClick={() => handleCopyExtensionIds()}>
-        <Copy size="1em" />
+    <div className="flex shrink-0 items-center justify-center gap-2 py-2">
+      <IconButton
+        label="Copy extension IDs"
+        onClick={handleCopyExtensionIds}
+        disabled={ids.length === 0}
+      >
+        <Copy size={18} />
       </IconButton>
-      <label htmlFor="file-upload">
-        <IconButton onClick={handleUploadClick}>
-          <Upload size="1em" />
-        </IconButton>
-        <Input
-          ref={inputRef}
-          type="file"
-          className="hidden"
-          onChange={handleFileChange}
-        />
-      </label>
-      <IconButton onClick={() => handleClearExtensionIds()}>
-        <Trash2 size="1em" />
+
+      <IconButton
+        label="Upload text files"
+        onClick={() => inputRef.current?.click()}
+      >
+        <Upload size={18} />
+      </IconButton>
+      <Input
+        ref={inputRef}
+        type="file"
+        multiple
+        aria-label="Text files with extension IDs"
+        className="hidden"
+        onChange={handleFileChange}
+      />
+
+      <IconButton
+        label="Clear extension IDs"
+        onClick={onClear}
+        disabled={isEmpty}
+      >
+        <Trash2 size={18} />
       </IconButton>
     </div>
   );

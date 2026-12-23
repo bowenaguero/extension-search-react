@@ -1,26 +1,34 @@
 import { MAX_EXTENSION_IDS } from '@/lib/extensions/ids';
-import { Loader2, ChevronsRight } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { ChevronsRight, Loader2 } from 'lucide-react';
 
 interface LookupStatusProps {
   loading: boolean;
   idCount: number;
+  overLimit: boolean;
 }
 
-export default function LookupStatus({ loading, idCount }: LookupStatusProps) {
+export default function LookupStatus({
+  loading,
+  idCount,
+  overLimit,
+}: LookupStatusProps) {
   return (
-    <div className="flex items-center">
+    <div className="flex shrink-0 flex-col items-center justify-center md:w-20">
       {loading ? (
-        <div className="flex flex-col items-center justify-center">
-          <Loader2 className="h-10 w-10 animate-spin" />
-        </div>
+        <Loader2 className="size-10 animate-spin" />
       ) : (
-        <div className="hidden md:flex flex-col items-center justify-center">
-          <ChevronsRight className="h-10 w-10" />
-          <p className="text-sm font-medium">
-            {idCount} / {MAX_EXTENSION_IDS}
-          </p>
-        </div>
+        // The panels are stacked on phones, so the arrow points down.
+        <ChevronsRight className="size-10 rotate-90 md:rotate-0" />
       )}
+      <p
+        className={cn(
+          'text-sm font-medium tabular-nums',
+          overLimit && 'text-destructive',
+        )}
+      >
+        {idCount} / {MAX_EXTENSION_IDS}
+      </p>
     </div>
   );
 }

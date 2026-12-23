@@ -1,6 +1,7 @@
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
+import { cn } from '@/lib/utils';
 import type { ExtensionResult, StoreName } from '@/types/extension';
-import { X } from 'lucide-react';
+import { CircleAlert, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -9,93 +10,98 @@ const STORE_LOGOS: Record<StoreName, string> = {
   Edge: '/images/Edge_Logo.svg',
 };
 
-interface ResultsTableProps {
-  results: ExtensionResult[];
+const MISSING = {
+  not_found: { Icon: X, text: 'Not Found', color: 'text-destructive' },
+  error: {
+    Icon: CircleAlert,
+    text: 'Could not check',
+    color: 'text-amber-700 dark:text-amber-400',
+  },
+};
+
+// Beside the name when the panel has room for both, below it otherwise.
+const ID_CLASS =
+  'font-mono text-[13px] break-all select-all @lg:w-68 @lg:shrink-0';
+
+function ResultRow({ result }: { result: ExtensionResult }) {
+  if (result.status === 'found') {
+    return (
+      <Row
+        icon={
+          <Image
+            src={STORE_LOGOS[result.store]}
+            alt={result.store}
+            height={20}
+            width={20}
+          />
+        }
+        id={
+          <span
+            className={cn(ID_CLASS, 'text-muted-foreground @lg:text-primary')}
+          >
+            {result.id}
+          </span>
+        }
+        name={
+          <Link
+            href={result.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-w-0 break-words text-primary underline decoration-muted-foreground/50 underline-offset-4 hover:decoration-current"
+          >
+            {result.title}
+          </Link>
+        }
+      />
+    );
+  }
+
+  const { Icon, text, color } = MISSING[result.status];
+  return (
+    <Row
+      className={color}
+      icon={<Icon className="size-5" aria-hidden />}
+      id={<span className={ID_CLASS}>{result.id}</span>}
+      name={<span>{text}</span>}
+    />
+  );
 }
 
-export default function ResultsTable({ results }: ResultsTableProps) {
+interface RowProps {
+  icon: React.ReactNode;
+  id: React.ReactNode;
+  name: React.ReactNode;
+  className?: string;
+}
+
+function Row({ icon, id, name, className }: RowProps) {
   return (
-    <Table>
-      <TableBody>
-        {results.map((data) => (
-          <TableRow key={data.id}>
-            {data.status === 'found' ? (
-              <>
-                {/* Logo Column - Fixed width, always visible */}
-                <TableCell className="w-12 min-w-12 md:w-16 md:min-w-16">
-                  <div className="flex items-center justify-center p-1">
-                    <Image
-                      src={STORE_LOGOS[data.store]}
-                      alt={data.store}
-                      height={20}
-                      width={20}
-                    />
-                  </div>
-                </TableCell>
+    <TableRow className={className}>
+      <TableCell className="w-14 py-3 pl-5 @lg:w-18 @lg:pl-8">{icon}</TableCell>
+      <TableCell className="py-3 pr-5">
+        <div className="flex flex-col-reverse items-start gap-x-6 gap-y-0.5 @lg:flex-row @lg:items-center">
+          {id}
+          {name}
+        </div>
+      </TableCell>
+    </TableRow>
+  );
+}
 
-                {/* ID Column - Fixed width */}
-                <TableCell className="w-40 min-w-40 md:w-64 md:min-w-64">
-                  <div className="flex items-center justify-start p-1 min-w-0">
-                    <Link
-                      href={data.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="truncate block text-primary hover:underline dark:text-primary/90"
-                      title={data.id}
-                    >
-                      {data.id}
-                    </Link>
-                  </div>
-                </TableCell>
-
-                {/* Title Column - Flexible width with ellipsis */}
-                <TableCell className="flex-1 min-w-0">
-                  <div className="flex items-center justify-start p-1 min-w-0">
-                    <Link
-                      href={data.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="truncate block text-primary hover:underline dark:text-primary/90"
-                      title={data.title}
-                    >
-                      {data.title}
-                    </Link>
-                  </div>
-                </TableCell>
-              </>
-            ) : (
-              <>
-                {/* Not Found - Logo Column */}
-                <TableCell className="w-12 min-w-12 md:w-16 md:min-w-16">
-                  <div className="flex items-center justify-center">
-                    <X
-                      className="h-4 w-4 text-destructive"
-                      data-testid="not-found-icon"
-                    />
-                  </div>
-                </TableCell>
-
-                {/* Not Found - ID Column */}
-                <TableCell className="w-40 min-w-40 md:w-64 md:min-w-64">
-                  <div className="flex items-center justify-start p-1 min-w-0">
-                    <span
-                      className="truncate block text-left text-destructive"
-                      title={data.id}
-                    >
-                      {data.id}
-                    </span>
-                  </div>
-                </TableCell>
-
-                {/* Not Found - Title Column */}
-                <TableCell className="flex-1 min-w-0 text-left text-destructive">
-                  {data.status === 'error' ? 'Could not check' : 'Not Found'}
-                </TableCell>
-              </>
-            )}
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+export default function ResultsTable({
+  results,
+}: {
+  results: ExtensionResult[];
+}) {
+  return (
+    <div className="@container">
+      <Table>
+        <TableBody>
+          {results.map((result) => (
+            <ResultRow key={result.id} result={result} />
+          ))}
+        </TableBody>
+      </Table>
+    </div>
   );
 }

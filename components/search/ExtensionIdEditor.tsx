@@ -3,11 +3,21 @@
 import { extensionIdPlugin, baseTheme, darkTheme } from './editor-extensions';
 import { useMounted } from '@/hooks/useMounted';
 import { cn } from '@/lib/utils';
-import { lineNumbers } from '@codemirror/view';
-import CodeMirror from '@uiw/react-codemirror';
+import { EditorView, lineNumbers } from '@codemirror/view';
+import CodeMirror, { type ReactCodeMirrorRef } from '@uiw/react-codemirror';
 import { useTheme } from 'next-themes';
+import type { Ref } from 'react';
+
+const EXTENSIONS = [
+  lineNumbers(),
+  extensionIdPlugin,
+  baseTheme,
+  EditorView.lineWrapping,
+  EditorView.contentAttributes.of({ 'aria-label': 'Extension IDs' }),
+];
 
 interface ExtensionIdEditorProps {
+  ref?: Ref<ReactCodeMirrorRef>;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
@@ -15,13 +25,16 @@ interface ExtensionIdEditorProps {
 }
 
 export function ExtensionIdEditor({
+  ref,
   value,
   onChange,
   placeholder,
   className,
 }: ExtensionIdEditorProps) {
-  const { theme } = useTheme();
+  const { resolvedTheme } = useTheme();
   const mounted = useMounted();
+  // Ready to paste into, without opening the keyboard on phones.
+  const autoFocus = mounted && matchMedia('(pointer: fine)').matches;
 
   return (
     <div
@@ -31,11 +44,14 @@ export function ExtensionIdEditor({
       )}
     >
       <CodeMirror
+        ref={ref}
+        autoFocus={autoFocus}
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        theme={mounted && theme === 'dark' ? darkTheme : undefined}
-        extensions={[lineNumbers(), extensionIdPlugin, baseTheme]}
+        theme={mounted && resolvedTheme === 'dark' ? darkTheme : undefined}
+        extensions={EXTENSIONS}
+        indentWithTab={false}
         basicSetup={{
           lineNumbers: true,
           highlightActiveLineGutter: false,
