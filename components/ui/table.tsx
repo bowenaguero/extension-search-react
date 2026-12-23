@@ -5,10 +5,7 @@ import * as React from 'react';
 
 function Table({ className, ...props }: React.ComponentProps<'table'>) {
   return (
-    <div
-      data-slot="table-container"
-      className="relative w-full"
-    >
+    <div data-slot="table-container" className="relative w-full">
       <table
         data-slot="table"
         className={cn('w-full caption-bottom text-sm table-fixed', className)}
