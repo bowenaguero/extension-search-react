@@ -20,28 +20,8 @@ const MISSING = {
 };
 
 // Beside the name when the panel has room for both, below it otherwise.
-const ID_CLASS = 'font-mono text-[13px] break-all @lg:w-68 @lg:shrink-0';
-
-function StoreLink({
-  href,
-  className,
-  children,
-}: {
-  href: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={cn('text-primary hover:underline', className)}
-    >
-      {children}
-    </Link>
-  );
-}
+const ID_CLASS =
+  'font-mono text-[13px] break-all select-all @lg:w-68 @lg:shrink-0';
 
 function ResultRow({ result }: { result: ExtensionResult }) {
   if (result.status === 'found') {
@@ -56,17 +36,21 @@ function ResultRow({ result }: { result: ExtensionResult }) {
           />
         }
         id={
-          <StoreLink
-            href={result.url}
+          <span
             className={cn(ID_CLASS, 'text-muted-foreground @lg:text-primary')}
           >
             {result.id}
-          </StoreLink>
+          </span>
         }
         name={
-          <StoreLink href={result.url} className="min-w-0 break-words">
+          <Link
+            href={result.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-w-0 break-words text-primary underline decoration-muted-foreground/50 underline-offset-4 hover:decoration-current"
+          >
             {result.title}
-          </StoreLink>
+          </Link>
         }
       />
     );

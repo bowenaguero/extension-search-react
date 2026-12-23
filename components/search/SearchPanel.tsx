@@ -1,64 +1,81 @@
 import { ExtensionIdEditor } from '@/components/search/ExtensionIdEditor';
 import SearchToolbar from '@/components/search/SearchToolbar';
-import { Lock } from 'lucide-react';
+import SubmitButton from '@/components/search/SubmitButton';
+import { cn } from '@/lib/utils';
+import type { ReactCodeMirrorRef } from '@uiw/react-codemirror';
+import { type KeyboardEvent, useRef } from 'react';
+import { toast } from 'sonner';
 
 interface SearchPanelProps {
   loading: boolean;
   overLimit: boolean;
+  dragging: boolean;
   ids: string[];
   text: string;
   setText: (text: string) => void;
-  onClear: () => void;
+  onImport: (files: File[]) => void;
   onSubmit: () => void;
 }
 
 export default function SearchPanel({
   loading,
   overLimit,
+  dragging,
   ids,
   text,
   setText,
-  onClear,
+  onImport,
   onSubmit,
 }: SearchPanelProps) {
+  const editorRef = useRef<ReactCodeMirrorRef>(null);
+
+  const clear = () => {
+    setText('');
+    editorRef.current?.view?.focus();
+    toast.success('Extension IDs cleared', {
+      action: { label: 'Undo', onClick: () => setText(text) },
+    });
+  };
+
+  // Capturing keeps the editor from adding a line for the same keys.
+  const submitWithKeyboard = (event: KeyboardEvent) => {
+    if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (!loading) onSubmit();
+  };
+
   return (
-    <div className="flex h-[60dvh] min-h-80 min-w-0 flex-col rounded-md border px-4 pb-4 shadow-lg md:h-auto md:min-h-0 lg:px-6 lg:pb-6">
+    <div
+      className={cn(
+        'flex h-[60dvh] min-h-80 min-w-0 flex-col rounded-md border px-4 pb-4 shadow-lg transition-colors md:h-auto md:min-h-0 lg:px-6 lg:pb-6',
+        dragging && 'border-extension-id bg-extension-id/5',
+      )}
+    >
       <SearchToolbar
         ids={ids}
         isEmpty={text === ''}
-        setText={setText}
-        onClear={onClear}
+        onImport={onImport}
+        onClear={clear}
       />
-      <div className="flex min-h-0 flex-1 flex-col gap-4 lg:gap-6">
+      <div
+        className="flex min-h-0 flex-1 flex-col gap-4 lg:gap-6"
+        onKeyDownCapture={submitWithKeyboard}
+      >
         <ExtensionIdEditor
+          ref={editorRef}
           className="min-h-0 flex-1 text-sm"
           value={text}
-          placeholder="Paste your extension IDs here"
+          placeholder="Paste extension IDs, or text that contains them"
           onChange={setText}
         />
-        <div className="flex flex-row gap-4">
-          {overLimit ? (
-            <button
-              className="flex-grow cursor-not-allowed rounded-md bg-destructive/80 p-2 opacity-50 dark:bg-destructive/60"
-              disabled
-            >
-              <div className="flex items-center justify-center gap-2">
-                <Lock className="text-destructive-foreground" size="1em" />
-                <p className="font-medium text-destructive-foreground">
-                  Limit Reached
-                </p>
-              </div>
-            </button>
-          ) : (
-            <button
-              className="flex-grow rounded-md bg-primary p-2 font-medium text-primary-foreground cursor-pointer transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-primary/80"
-              onClick={onSubmit}
-              disabled={loading || ids.length === 0}
-            >
-              Submit
-            </button>
-          )}
-        </div>
+        <SubmitButton
+          loading={loading}
+          overLimit={overLimit}
+          noIds={ids.length === 0 && text.trim() !== ''}
+          disabled={ids.length === 0}
+          onSubmit={onSubmit}
+        />
       </div>
     </div>
   );

@@ -8,35 +8,24 @@ import { toast } from 'sonner';
 interface SearchToolbarProps {
   ids: string[];
   isEmpty: boolean;
-  setText: (text: string) => void;
+  onImport: (files: File[]) => void;
   onClear: () => void;
 }
 
 export default function SearchToolbar({
   ids,
   isEmpty,
-  setText,
+  onImport,
   onClear,
 }: SearchToolbarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const handleClearExtensionIds = () => {
-    onClear();
-    toast.success('Extension IDs cleared');
-  };
-
-  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const files = [...(event.target.files ?? [])];
     // Let the same file be chosen again.
     event.target.value = '';
-    if (file) {
-      if (file.size > 10000) {
-        toast.error('File too large');
-        return;
-      }
-      setText(await file.text());
-    }
-  }
+    if (files.length > 0) onImport(files);
+  };
 
   const handleCopyExtensionIds = async () => {
     if (await copyToClipboard(ids.join('\n'))) {
@@ -57,7 +46,7 @@ export default function SearchToolbar({
       </IconButton>
 
       <IconButton
-        label="Upload a text file"
+        label="Upload text files"
         onClick={() => inputRef.current?.click()}
       >
         <Upload size={18} />
@@ -65,14 +54,15 @@ export default function SearchToolbar({
       <Input
         ref={inputRef}
         type="file"
-        aria-label="Text file with extension IDs"
+        multiple
+        aria-label="Text files with extension IDs"
         className="hidden"
         onChange={handleFileChange}
       />
 
       <IconButton
         label="Clear extension IDs"
-        onClick={handleClearExtensionIds}
+        onClick={onClear}
         disabled={isEmpty}
       >
         <Trash2 size={18} />

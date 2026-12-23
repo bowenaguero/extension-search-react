@@ -54,7 +54,7 @@ const baseTheme = EditorView.baseTheme({
   },
   // Extension ID highlighting (valid IDs)
   '.cm-extension-id': {
-    color: 'hsl(142, 76%, 36%)', // green-600
+    color: 'var(--extension-id)',
     fontWeight: '500',
   },
   // Line numbers
@@ -85,10 +85,6 @@ const darkTheme = EditorView.theme(
     },
     '.cm-content': {
       caretColor: 'hsl(240, 5%, 96%)', // foreground in dark mode
-    },
-    // Extension ID highlighting in dark mode
-    '.cm-extension-id': {
-      color: 'hsl(142, 69%, 58%)', // green-400
     },
     // Line numbers in dark mode
     '.cm-lineNumbers .cm-gutterElement': {

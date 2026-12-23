@@ -32,7 +32,12 @@ export function useExtensionLookup() {
 
   useEffect(() => () => activeRequest.current?.abort(), []);
 
-  const clearInput = useCallback(() => setText(''), []);
+  /** Adds to the text already there, so importing a file loses nothing. */
+  const addText = useCallback((added: string) => {
+    setText((current) =>
+      current.trim() ? `${current.trimEnd()}\n${added}` : added,
+    );
+  }, []);
 
   const clearResults = useCallback(() => {
     activeRequest.current?.abort();
@@ -71,7 +76,7 @@ export function useExtensionLookup() {
     loading,
     error,
     submit,
-    clearInput,
+    addText,
     clearResults,
   };
 }
