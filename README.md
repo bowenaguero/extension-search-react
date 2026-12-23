@@ -17,7 +17,7 @@ An ID that is in neither store is shown as not listed. If a store could not be r
 `POST /api/extensions` with a JSON body:
 
 ```json
-{ "ids": ["cjpalhdlnbpafiamejdnhcphjbkeiagm"] }
+{ "ids": ["ddkjiahejlhfcafbddmgiahcphecmpfh"] }
 ```
 
 It returns one result per unique ID, in order. `status` is `found`, `not_found` or `error`, and only found results have `title`, `store` and `url`:
@@ -26,11 +26,11 @@ It returns one result per unique ID, in order. `status` is `found`, `not_found` 
 {
   "results": [
     {
-      "id": "cjpalhdlnbpafiamejdnhcphjbkeiagm",
+      "id": "ddkjiahejlhfcafbddmgiahcphecmpfh",
       "status": "found",
-      "title": "uBlock Origin",
+      "title": "uBlock Origin Lite",
       "store": "Chrome",
-      "url": "https://chromewebstore.google.com/detail/cjpalhdlnbpafiamejdnhcphjbkeiagm"
+      "url": "https://chromewebstore.google.com/detail/ddkjiahejlhfcafbddmgiahcphecmpfh"
     }
   ]
 }

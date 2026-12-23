@@ -30,15 +30,15 @@ function readPageTitle(html: string): string {
  * store's "no such listing" page.
  */
 export function parseListingTitle(html: string, store: Store): string | null {
-  const pageTitle = readPageTitle(html);
-  if (!pageTitle) {
-    throw new Error(`${store.name} returned a page without a title`);
-  }
-  if (pageTitle === store.notFoundTitle) return null;
+  const title = readPageTitle(html);
+  if (title === store.pageTitle) return null;
 
-  // "Name - Store". The name itself can contain " - ".
-  const separator = pageTitle.lastIndexOf(' - ');
-  return separator === -1 ? pageTitle : pageTitle.slice(0, separator);
+  const suffix = ` - ${store.pageTitle}`;
+  if (!title.endsWith(suffix)) {
+    // A consent page, an error page or a redesign: not proof of a listing.
+    throw new Error(`${store.name} returned an unexpected page: "${title}"`);
+  }
+  return title.slice(0, -suffix.length);
 }
 
 async function lookupInStore(
