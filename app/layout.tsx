@@ -1,6 +1,7 @@
 import './globals.css';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { Toaster } from '@/components/ui/sonner';
+import { siteConfig } from '@/config/site';
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 
@@ -15,8 +16,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Extension Search',
-  description: 'Identify browser extensions by ID.',
+  title: siteConfig.name,
+  description: siteConfig.description,
 };
 
 export default function RootLayout({
