@@ -19,7 +19,7 @@ function stubStores(answers: Record<'Edge' | 'Chrome', () => Response>) {
   return fetchMock;
 }
 
-const edgeMissing = () => new Response(page('Microsoft Edge Addons'));
+const edgeMissing = () => new Response(page('Microsoft Edge Add-ons'));
 const chromeMissing = () => new Response(page('Chrome Web Store'));
 const chromeFound = () =>
   new Response(page('uBlock Origin - Chrome Web Store'));
@@ -33,7 +33,7 @@ describe('parseListingTitle', () => {
 
   it('keeps a dash that is part of the name', () => {
     expect(
-      parseListingTitle(page('Tabs - Pro - Microsoft Edge Addons'), edge),
+      parseListingTitle(page('Tabs - Pro - Microsoft Edge Add-ons'), edge),
     ).toBe('Tabs - Pro');
   });
 
@@ -45,11 +45,14 @@ describe('parseListingTitle', () => {
 
   it("recognizes each store's not-found page", () => {
     expect(parseListingTitle(page('Chrome Web Store'), chrome)).toBeNull();
-    expect(parseListingTitle(page('Microsoft Edge Addons'), edge)).toBeNull();
+    expect(parseListingTitle(page('Microsoft Edge Add-ons'), edge)).toBeNull();
   });
 
-  it('rejects a page without a title', () => {
-    expect(() => parseListingTitle('<html></html>', chrome)).toThrow();
+  it.each([
+    ['without a title', '<html></html>'],
+    ['with an unfamiliar title', page('Before you continue')],
+  ])('rejects a page %s', (_, html) => {
+    expect(() => parseListingTitle(html, chrome)).toThrow();
   });
 });
 
@@ -73,7 +76,7 @@ describe('lookupExtensions', () => {
 
   it('prefers Edge when both stores list the extension', async () => {
     stubStores({
-      Edge: () => new Response(page('uBlock Origin - Microsoft Edge Addons')),
+      Edge: () => new Response(page('uBlock Origin - Microsoft Edge Add-ons')),
       Chrome: chromeFound,
     });
     expect(await lookupExtensions([ID])).toMatchObject([{ store: 'Edge' }]);
