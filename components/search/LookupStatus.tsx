@@ -5,12 +5,15 @@ import { ChevronsRight, Loader2 } from 'lucide-react';
 interface LookupStatusProps {
   loading: boolean;
   idCount: number;
+  /** Named in a pasted export. */
+  machineCount: number;
   overLimit: boolean;
 }
 
 export default function LookupStatus({
   loading,
   idCount,
+  machineCount,
   overLimit,
 }: LookupStatusProps) {
   return (
@@ -29,6 +32,12 @@ export default function LookupStatus({
       >
         {idCount} / {MAX_EXTENSION_IDS}
       </p>
+      {machineCount > 0 && (
+        <p className="text-center text-xs text-muted-foreground tabular-nums">
+          {machineCount.toLocaleString('en-US')}{' '}
+          {machineCount === 1 ? 'machine' : 'machines'}
+        </p>
+      )}
     </div>
   );
 }

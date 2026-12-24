@@ -39,10 +39,12 @@ export default function Home() {
           <LookupStatus
             loading={loading}
             idCount={ids.length}
+            machineCount={lookup.machineCount}
             overLimit={overLimit}
           />
           <ResultsPanel
             results={results}
+            uncheckedLists={lookup.uncheckedLists}
             loading={loading}
             error={error}
             onClear={lookup.clearResults}

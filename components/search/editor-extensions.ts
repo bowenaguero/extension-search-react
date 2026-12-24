@@ -1,35 +1,44 @@
-import { EXTENSION_ID_REGEX } from '@/lib/extensions/ids';
+import { parseInput } from '@/lib/extensions/input';
 import {
-  ViewPlugin,
   Decoration,
-  DecorationSet,
-  MatchDecorator,
+  type DecorationSet,
   EditorView,
-  ViewUpdate,
+  ViewPlugin,
+  type ViewUpdate,
 } from '@codemirror/view';
 
-// Create decorator for extension IDs
-const extensionIdMatcher = new MatchDecorator({
-  regexp: EXTENSION_ID_REGEX,
-  decoration: Decoration.mark({
-    class: 'cm-extension-id',
-  }),
-});
+const idMark = Decoration.mark({ class: 'cm-extension-id' });
 
-// View plugin to apply decorations
+/** Marks exactly the IDs that would be submitted, where they are visible. */
+function markIds(view: EditorView): DecorationSet {
+  const { from, to } = view.viewport;
+  let end = 0;
+  return Decoration.set(
+    parseInput(view.state.doc.toString())
+      .matches.filter((match) => {
+        // The same ID can be recognized in two ways.
+        if (match.to < from || match.from > to || match.from < end) {
+          return false;
+        }
+        end = match.to;
+        return true;
+      })
+      .map((match) => idMark.range(match.from, match.to)),
+  );
+}
+
 const extensionIdPlugin = ViewPlugin.fromClass(
   class {
     decorations: DecorationSet;
 
     constructor(view: EditorView) {
-      this.decorations = extensionIdMatcher.createDeco(view);
+      this.decorations = markIds(view);
     }
 
     update(update: ViewUpdate) {
-      this.decorations = extensionIdMatcher.updateDeco(
-        update,
-        this.decorations,
-      );
+      if (update.docChanged || update.viewportChanged) {
+        this.decorations = markIds(update.view);
+      }
     }
   },
   {

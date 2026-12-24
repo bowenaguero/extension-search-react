@@ -1,5 +1,6 @@
 import { isExtensionId, MAX_EXTENSION_IDS } from '@/lib/extensions/ids';
 import { lookupExtensions } from '@/lib/extensions/lookup';
+import { loadThreatLists } from '@/lib/threats/lists';
 import type { LookupResponse } from '@/types/extension';
 
 /** In seconds. Leaves room to answer after `LOOKUP_TIMEOUT_MS`. */
@@ -35,8 +36,13 @@ export async function POST(request: Request) {
     return badRequest(`Send at most ${MAX_EXTENSION_IDS} extension IDs.`);
   }
 
+  const [results, threats] = await Promise.all([
+    lookupExtensions(uniqueIds, request.signal),
+    loadThreatLists(),
+  ]);
   const response: LookupResponse = {
-    results: await lookupExtensions(uniqueIds, request.signal),
+    results: results.map(threats.flag),
+    uncheckedLists: threats.unchecked,
   };
   return Response.json(response);
 }

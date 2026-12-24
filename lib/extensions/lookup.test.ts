@@ -21,6 +21,12 @@ const down = () => {
   throw new TypeError('fetch failed');
 };
 
+/** A Chrome listing, with its details in the script that Google sends. */
+const chromeDetails = (data: unknown) =>
+  new Response(
+    `<title>uBlock Origin - Chrome Web Store</title><script nonce="x">AF_initDataCallback({key: 'ds:0', hash: '2', data:${JSON.stringify(data)}, sideChannel: {}});</script>`,
+  );
+
 /** Answers each store's requests with the given response, or rejects. */
 function stubStores(answers: {
   Edge: () => Response;
@@ -135,6 +141,138 @@ describe('lookupExtensions', () => {
     });
     expect(await lookupExtensions([ID])).toEqual([{ id: ID, status: 'error' }]);
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("reads the details in Edge's answer", async () => {
+    stubStores({
+      Edge: () =>
+        Response.json({
+          crxId: ID,
+          name: 'uBlock Origin',
+          developer: 'Raymond Hill',
+          activeInstallCount: 14,
+          version: '1.2',
+          lastUpdateDate: 1797810543.29,
+          manifest: JSON.stringify({
+            permissions: ['tabs', 'https://a.example/*'],
+            content_scripts: [{ matches: ['https://b.example/*'] }],
+          }),
+        }),
+      Chrome: chromeMissing,
+    });
+    expect(await lookupExtensions([ID])).toMatchObject([
+      {
+        developer: 'Raymond Hill',
+        users: 14,
+        version: '1.2',
+        updated: '2026-12-20',
+        permissions: ['tabs'],
+        siteAccess: ['https://a.example/*', 'https://b.example/*'],
+      },
+    ]);
+  });
+
+  it("reads the details in Chrome's page", async () => {
+    const item: unknown[] = [ID];
+    item[14] = 22_000_000;
+    item[18] = '{"permissions":["storage"],"host_permissions":["*://*/*"]}';
+    const data: unknown[] = [item];
+    data[10] = ['dev@example.com', null, null, null, 1, 'Raymond Hill'];
+    data[13] = '2.0';
+    data[14] = [1797994537, 0];
+    stubStores({ Edge: edgeMissing, Chrome: () => chromeDetails(data) });
+    expect(await lookupExtensions([ID])).toMatchObject([
+      {
+        title: 'uBlock Origin',
+        developer: 'Raymond Hill',
+        users: 22_000_000,
+        version: '2.0',
+        updated: '2026-12-23',
+        permissions: ['storage'],
+        siteAccess: ['<all_urls>'],
+      },
+    ]);
+  });
+
+  it('still finds an extension whose details moved', async () => {
+    stubStores({
+      Edge: edgeMissing,
+      Chrome: () => chromeDetails([['something else']]),
+    });
+    const [result] = await lookupExtensions([ID]);
+    expect(result).toMatchObject({ status: 'found', title: 'uBlock Origin' });
+    expect(result).not.toHaveProperty('permissions');
+  });
+
+  describe('for a Firefox ID', () => {
+    const FIREFOX_ID = 'uBlock0@raymondhill.net';
+    const answer = (body: unknown, status = 200) => {
+      const fetchMock = vi.fn(async () => Response.json(body, { status }));
+      vi.stubGlobal('fetch', fetchMock);
+      return fetchMock;
+    };
+
+    it('asks only Mozilla, and reads its details', async () => {
+      const fetchMock = answer({
+        guid: FIREFOX_ID,
+        name: { 'en-US': 'uBlock Origin' },
+        authors: [{ name: 'Raymond Hill' }],
+        average_daily_users: 9,
+        last_updated: '2026-12-01T10:00:00Z',
+        current_version: {
+          version: '1.2',
+          file: { permissions: ['tabs', '<all_urls>'], host_permissions: [] },
+        },
+      });
+      expect(await lookupExtensions([FIREFOX_ID])).toMatchObject([
+        {
+          status: 'found',
+          title: 'uBlock Origin',
+          store: 'Firefox',
+          developer: 'Raymond Hill',
+          updated: '2026-12-01',
+          permissions: ['tabs'],
+          siteAccess: ['<all_urls>'],
+        },
+      ]);
+      expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+        'https://addons.mozilla.org/api/v5/addons/addon/uBlock0%40raymondhill.net/?lang=en-US',
+        expect.anything(),
+      );
+    });
+
+    it('uses the name in another language if there is no English one', async () => {
+      answer({
+        guid: FIREFOX_ID,
+        name: { 'en-US': null, _default: 'fr', fr: 'Bloqueur' },
+      });
+      expect(await lookupExtensions([FIREFOX_ID])).toMatchObject([
+        { title: 'Bloqueur' },
+      ]);
+    });
+
+    it('flags an add-on that Mozilla disabled', async () => {
+      answer({ is_disabled_by_mozilla: true }, 401);
+      expect(await lookupExtensions([FIREFOX_ID])).toMatchObject([
+        { status: 'not_found', flags: [{ source: 'Mozilla' }] },
+      ]);
+    });
+
+    it.each([
+      [
+        'a private add-on as not found',
+        { is_disabled_by_mozilla: false },
+        401,
+        'not_found',
+      ],
+      ['a missing add-on as not found', {}, 404, 'not_found'],
+      ['any other refusal as an error', { detail: 'No' }, 403, 'error'],
+    ])('reports %s', async (_, body, status, expected) => {
+      answer(body, status);
+      expect(await lookupExtensions([FIREFOX_ID])).toEqual([
+        { id: FIREFOX_ID, status: expected },
+      ]);
+    });
   });
 
   it('answers from the cache without asking the stores', async () => {

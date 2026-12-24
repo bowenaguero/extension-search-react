@@ -15,7 +15,7 @@ const TTL_SECONDS: Record<StoreAnswer['status'], number> = {
  * Shared by every visitor through Vercel's Runtime Cache, and in memory
  * elsewhere. Change the version when `StoreAnswer` changes shape.
  */
-const answers = () => getCache({ namespace: 'extension-v1' });
+const answers = () => getCache({ namespace: 'extension-v2' });
 
 /** The cache only saves work, so a lookup goes on without it if it fails. */
 export async function readAnswer(id: string): Promise<StoreAnswer | null> {

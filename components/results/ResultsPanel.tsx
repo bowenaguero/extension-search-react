@@ -1,11 +1,36 @@
 import ResultsTable from './ResultsTable';
 import ResultsToolbar from './ResultsToolbar';
-import type { ExtensionResult } from '@/types/extension';
+import { THREAT_SOURCES } from '@/lib/threats/sources';
+import type { ReportEntry } from '@/types/extension';
 import { CircleAlert } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
+
+/** The lists' license asks for this. */
+function Credits() {
+  return (
+    <p className="border-t px-5 py-4 text-center text-xs text-muted-foreground">
+      Flags come from{' '}
+      {THREAT_SOURCES.map(({ name, homepage }, index) => (
+        <Fragment key={name}>
+          {index > 0 && ' and '}
+          <a
+            href={homepage}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-4 hover:text-foreground"
+          >
+            {name}
+          </a>
+        </Fragment>
+      ))}{' '}
+      (CC BY 4.0). No flag does not mean safe.
+    </p>
+  );
+}
 
 interface ResultsPanelProps {
-  results: ExtensionResult[];
+  results: ReportEntry[];
+  uncheckedLists: string[];
   loading: boolean;
   error: string | null;
   onClear: () => void;
@@ -13,6 +38,7 @@ interface ResultsPanelProps {
 
 export default function ResultsPanel({
   results,
+  uncheckedLists,
   loading,
   error,
   onClear,
@@ -32,9 +58,14 @@ export default function ResultsPanel({
     >
       {results.length > 0 ? (
         <>
-          <ResultsToolbar results={results} onClear={onClear} />
+          <ResultsToolbar
+            results={results}
+            uncheckedLists={uncheckedLists}
+            onClear={onClear}
+          />
           <div className="min-h-0 flex-1 overflow-y-auto">
             <ResultsTable results={results} />
+            <Credits />
           </div>
         </>
       ) : (
@@ -47,7 +78,7 @@ export default function ResultsPanel({
           ) : (
             <p role="status" className="text-muted-foreground">
               {loading
-                ? 'Checking the Chrome and Edge stores…'
+                ? 'Checking the stores and threat lists…'
                 : 'Submit extension IDs to view results.'}
             </p>
           )}

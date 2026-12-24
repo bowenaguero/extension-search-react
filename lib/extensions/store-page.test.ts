@@ -1,7 +1,10 @@
-import { MAX_PAGE_BYTES, readPageTitle } from './page-title';
+import { MAX_PAGE_BYTES, readStorePage } from './store-page';
 import { describe, expect, it, vi } from 'vitest';
 
-describe('readPageTitle', () => {
+const readPageTitle = async (response: Response) =>
+  (await readStorePage(response)).title;
+
+describe('readStorePage', () => {
   it('reads the first title and decodes its entities', async () => {
     const html = '<title>Tom &amp; Jerry</title><svg><title>Icon</title></svg>';
     expect(await readPageTitle(new Response(html))).toBe('Tom & Jerry');
@@ -38,6 +41,14 @@ describe('readPageTitle', () => {
       }),
     );
   };
+
+  it('returns what follows the title when it is wanted', async () => {
+    const html = '<title>Name</title><script>data</script>';
+    const wanted = await readStorePage(new Response(html), () => true);
+    expect(wanted.rest).toContain('<script>data</script>');
+    const unwanted = await readStorePage(new Response(html), () => false);
+    expect(unwanted.rest).toBe('');
+  });
 
   it('stops downloading after the title', async () => {
     const cancel = vi.fn();
