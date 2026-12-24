@@ -1,9 +1,9 @@
 'use client';
 
 import Logo from '@/components/common/Logo';
+import SplitView from '@/components/common/SplitView';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 import ResultsPanel from '@/components/results/ResultsPanel';
-import LookupStatus from '@/components/search/LookupStatus';
 import SearchPanel from '@/components/search/SearchPanel';
 import { siteConfig } from '@/config/site';
 import { useExtensionLookup } from '@/hooks/useExtensionLookup';
@@ -25,31 +25,32 @@ export default function Home() {
           <Logo className="size-[1.25em] shrink-0" />
           {siteConfig.name}
         </h1>
-        <div className="flex min-h-0 flex-1 flex-col gap-6 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] lg:gap-8">
-          <SearchPanel
-            loading={loading}
-            overLimit={overLimit}
-            ids={ids}
-            text={lookup.text}
-            setText={lookup.setText}
-            dragging={dragging}
-            onImport={importFiles}
-            onSubmit={lookup.submit}
-          />
-          <LookupStatus
-            loading={loading}
-            idCount={ids.length}
-            machineCount={lookup.machineCount}
-            overLimit={overLimit}
-          />
-          <ResultsPanel
-            results={results}
-            uncheckedLists={lookup.uncheckedLists}
-            loading={loading}
-            error={error}
-            onClear={lookup.clearResults}
-          />
-        </div>
+        <SplitView
+          primary={
+            <SearchPanel
+              loading={loading}
+              error={error}
+              overLimit={overLimit}
+              ids={ids}
+              machineCount={lookup.machineCount}
+              text={lookup.text}
+              setText={lookup.setText}
+              dragging={dragging}
+              onImport={importFiles}
+              onSubmit={lookup.submit}
+            />
+          }
+          secondary={
+            results.length > 0 && (
+              <ResultsPanel
+                results={results}
+                uncheckedLists={lookup.uncheckedLists}
+                loading={loading}
+                onClear={lookup.clearResults}
+              />
+            )
+          }
+        />
       </main>
     </>
   );

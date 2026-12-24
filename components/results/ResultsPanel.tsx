@@ -1,8 +1,9 @@
 import ResultsTable from './ResultsTable';
 import ResultsToolbar from './ResultsToolbar';
 import { THREAT_SOURCES } from '@/lib/threats/sources';
+import { cn } from '@/lib/utils';
 import type { ReportEntry } from '@/types/extension';
-import { CircleAlert } from 'lucide-react';
+import { ChevronsRight } from 'lucide-react';
 import { Fragment, useEffect, useRef } from 'react';
 
 /** The lists' license asks for this. */
@@ -31,8 +32,8 @@ function Credits() {
 interface ResultsPanelProps {
   results: ReportEntry[];
   uncheckedLists: string[];
+  /** A new lookup is about to replace these results. */
   loading: boolean;
-  error: string | null;
   onClear: () => void;
 }
 
@@ -40,50 +41,43 @@ export default function ResultsPanel({
   results,
   uncheckedLists,
   loading,
-  error,
   onClear,
 }: ResultsPanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const answered = results.length > 0 || error !== null;
 
   // On phones the results sit below the editor, so bring them into view.
   useEffect(() => {
-    if (answered) panelRef.current?.scrollIntoView();
-  }, [answered]);
+    panelRef.current?.scrollIntoView({
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'auto'
+        : 'smooth',
+    });
+  }, [results]);
 
   return (
-    <div
-      ref={panelRef}
-      className="flex min-h-48 min-w-0 scroll-mt-4 flex-col overflow-hidden rounded-md border shadow-lg"
-    >
-      {results.length > 0 ? (
-        <>
-          <ResultsToolbar
-            results={results}
-            uncheckedLists={uncheckedLists}
-            onClear={onClear}
-          />
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <ResultsTable results={results} />
-            <Credits />
-          </div>
-        </>
-      ) : (
-        <div className="flex flex-1 items-center justify-center p-8 text-center">
-          {error ? (
-            <p role="alert" className="text-destructive">
-              <CircleAlert className="mr-1.5 inline size-4 align-[-0.15em]" />
-              {error}
-            </p>
-          ) : (
-            <p role="status" className="text-muted-foreground">
-              {loading
-                ? 'Checking the stores and threat lists…'
-                : 'Submit extension IDs to view results.'}
-            </p>
-          )}
+    <>
+      <div className="flex shrink-0 items-center justify-center md:w-20">
+        {/* The panels are stacked on phones, so the arrow points down. */}
+        <ChevronsRight className="size-10 rotate-90 md:rotate-0" aria-hidden />
+      </div>
+      <div
+        ref={panelRef}
+        inert={loading}
+        className={cn(
+          'flex min-h-48 min-w-0 scroll-mt-4 flex-col overflow-hidden rounded-md border shadow-lg transition-opacity md:flex-1',
+          loading && 'opacity-50',
+        )}
+      >
+        <ResultsToolbar
+          results={results}
+          uncheckedLists={uncheckedLists}
+          onClear={onClear}
+        />
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <ResultsTable results={results} />
+          <Credits />
         </div>
-      )}
-    </div>
+      </div>
+    </>
   );
 }

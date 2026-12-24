@@ -58,9 +58,11 @@ export function useExtensionLookup() {
   const submit = useCallback(async () => {
     if (ids.length === 0 || overLimit) return;
 
-    clearResults();
+    // The last results stay up until the new ones replace them.
+    activeRequest.current?.abort();
     const request = new AbortController();
     activeRequest.current = request;
+    setError(null);
     setLoading(true);
 
     try {
@@ -79,6 +81,8 @@ export function useExtensionLookup() {
     } catch (cause) {
       if (request.signal.aborted) return;
       console.error('Extension lookup failed:', cause);
+      // Results of an earlier lookup would read as the answer to this one.
+      setResults([]);
       setError(
         cause instanceof RateLimitError
           ? 'Too many lookups in a short time. Wait a minute, then try again.'
@@ -87,7 +91,7 @@ export function useExtensionLookup() {
     } finally {
       if (!request.signal.aborted) setLoading(false);
     }
-  }, [ids, machines, overLimit, clearResults]);
+  }, [ids, machines, overLimit]);
 
   return {
     text,
