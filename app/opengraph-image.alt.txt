@@ -1,0 +1,1 @@
+Extension Search: identify browser extensions by ID, and spot known-bad ones.
