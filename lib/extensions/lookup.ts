@@ -1,6 +1,6 @@
 import { readAnswer, saveAnswer } from './cache';
 import { STORES } from './stores';
-import type { ExtensionResult } from '@/types/extension';
+import type { ExtensionResult, ThreatFlag } from '@/types/extension';
 
 /** For one store's answer about one ID. */
 const STORE_TIMEOUT_MS = 10_000;
@@ -15,23 +15,28 @@ async function askStores(
   signal: AbortSignal,
 ): Promise<ExtensionResult> {
   let failed = false;
+  let flags: ThreatFlag[] | undefined;
 
   for (const store of STORES) {
+    if (!store.hasId(id)) continue;
     if (signal.aborted) return { id, status: 'error' };
     try {
-      const title = await store.findTitle(
+      const reply = await store.find(
         id,
         AbortSignal.any([signal, AbortSignal.timeout(STORE_TIMEOUT_MS)]),
       );
-      if (title === null) continue;
+      if (reply === null) continue;
+      if (reply.title === undefined) {
+        flags = reply.flags;
+        continue;
+      }
 
-      const url = store.listingUrl(id);
       const result = {
         id,
         status: 'found',
-        title,
+        ...reply,
         store: store.name,
-        url,
+        url: store.listingUrl(id),
       } as const;
       // An earlier store may list it too, so ask that one again next time.
       if (!failed) await saveAnswer(result);
@@ -45,7 +50,7 @@ async function askStores(
   }
 
   if (failed) return { id, status: 'error' };
-  const result = { id, status: 'not_found' } as const;
+  const result = { id, status: 'not_found', ...(flags && { flags }) } as const;
   await saveAnswer(result);
   return result;
 }

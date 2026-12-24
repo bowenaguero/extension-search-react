@@ -19,7 +19,7 @@ describe('useExtensionLookup', () => {
   it('submits the IDs in the text and exposes the results', async () => {
     const fetchMock = vi.fn<
       (url: string, init: RequestInit) => Promise<Response>
-    >(async () => Response.json({ results: RESULTS }));
+    >(async () => Response.json({ results: RESULTS, uncheckedLists: [] }));
     vi.stubGlobal('fetch', fetchMock);
     const { result } = setup(`${ID}, ${ID}`);
 
@@ -40,6 +40,21 @@ describe('useExtensionLookup', () => {
     const { result } = setup(`${ID}\n`);
     act(() => result.current.addText('more'));
     expect(result.current.text).toBe(`${ID}\nmore`);
+  });
+
+  it('adds the machines without sending them', async () => {
+    const fetchMock = vi.fn<
+      (url: string, init: RequestInit) => Promise<Response>
+    >(async () => Response.json({ results: RESULTS, uncheckedLists: ['X'] }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { result } = setup(`Hostname,ID\nWS-1,${ID}`);
+
+    await act(() => result.current.submit());
+    expect(fetchMock.mock.calls[0][1].body).not.toContain('WS-1');
+    expect(result.current.results).toEqual([
+      { ...RESULTS[0], machines: ['WS-1'] },
+    ]);
+    expect(result.current.uncheckedLists).toEqual(['X']);
   });
 
   it('does nothing without IDs', async () => {
@@ -85,7 +100,9 @@ describe('useExtensionLookup', () => {
     act(() => void result.current.submit());
     await waitFor(() => expect(result.current.loading).toBe(true));
     act(() => result.current.clearResults());
-    await act(async () => answer(Response.json({ results: RESULTS })));
+    await act(async () =>
+      answer(Response.json({ results: RESULTS, uncheckedLists: [] })),
+    );
 
     expect(result.current).toMatchObject({ results: [], loading: false });
   });

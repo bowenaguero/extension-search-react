@@ -1,5 +1,7 @@
-import { MAX_EXTENSION_IDS, parseExtensionIds } from '@/lib/extensions/ids';
-import type { ExtensionResult, LookupResponse } from '@/types/extension';
+import { flaggedFirst } from '@/lib/extensions/format';
+import { MAX_EXTENSION_IDS } from '@/lib/extensions/ids';
+import { parseInput } from '@/lib/extensions/input';
+import type { LookupResponse, ReportEntry } from '@/types/extension';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 class RateLimitError extends Error {}
@@ -7,7 +9,7 @@ class RateLimitError extends Error {}
 async function requestLookup(
   ids: string[],
   signal: AbortSignal,
-): Promise<ExtensionResult[]> {
+): Promise<LookupResponse> {
   const response = await fetch('/api/extensions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -18,19 +20,22 @@ async function requestLookup(
   if (!response.ok) {
     throw new Error(`Lookup failed with status ${response.status}`);
   }
-  const { results }: LookupResponse = await response.json();
-  return results;
+  return response.json();
 }
 
 /** The ID input, and the state of the lookup it is submitted to. */
 export function useExtensionLookup() {
   const [text, setText] = useState('');
-  const [results, setResults] = useState<ExtensionResult[]>([]);
+  const [results, setResults] = useState<ReportEntry[]>([]);
+  const [uncheckedLists, setUncheckedLists] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const activeRequest = useRef<AbortController | null>(null);
 
-  const ids = useMemo(() => parseExtensionIds(text), [text]);
+  const { ids, machines, machineCount } = useMemo(
+    () => parseInput(text),
+    [text],
+  );
   const overLimit = ids.length > MAX_EXTENSION_IDS;
 
   useEffect(() => () => activeRequest.current?.abort(), []);
@@ -59,8 +64,18 @@ export function useExtensionLookup() {
     setLoading(true);
 
     try {
-      const found = await requestLookup(ids, request.signal);
-      if (!request.signal.aborted) setResults(found);
+      const answer = await requestLookup(ids, request.signal);
+      if (request.signal.aborted) return;
+      // The machines never leave the browser, so they are added here.
+      setResults(
+        flaggedFirst(
+          answer.results.map((result) => {
+            const names = machines.get(result.id);
+            return names ? { ...result, machines: names } : result;
+          }),
+        ),
+      );
+      setUncheckedLists(answer.uncheckedLists);
     } catch (cause) {
       if (request.signal.aborted) return;
       console.error('Extension lookup failed:', cause);
@@ -72,14 +87,16 @@ export function useExtensionLookup() {
     } finally {
       if (!request.signal.aborted) setLoading(false);
     }
-  }, [ids, overLimit, clearResults]);
+  }, [ids, machines, overLimit, clearResults]);
 
   return {
     text,
     setText,
     ids,
+    machineCount,
     overLimit,
     results,
+    uncheckedLists,
     loading,
     error,
     submit,

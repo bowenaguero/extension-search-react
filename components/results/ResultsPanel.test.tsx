@@ -3,7 +3,13 @@ import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const scrollIntoView = vi.fn();
-const props = { results: [], loading: false, error: null, onClear: vi.fn() };
+const props = {
+  results: [],
+  uncheckedLists: [],
+  loading: false,
+  error: null,
+  onClear: vi.fn(),
+};
 
 describe('ResultsPanel', () => {
   beforeEach(() => {
@@ -21,6 +27,17 @@ describe('ResultsPanel', () => {
     expect(scrollIntoView).not.toHaveBeenCalled();
   });
 
+  it('says when a threat list was not checked', () => {
+    render(
+      <ResultsPanel
+        {...props}
+        uncheckedLists={['MalExt Sentry']}
+        results={[{ id: 'a'.repeat(32), status: 'not_found' }]}
+      />,
+    );
+    expect(screen.getByText(/could not load MalExt Sentry/i)).toBeVisible();
+  });
+
   it('shows an error as an alert', () => {
     render(<ResultsPanel {...props} error="It failed." />);
     expect(screen.getByRole('alert')).toHaveTextContent('It failed.');
@@ -35,7 +52,7 @@ describe('ResultsPanel', () => {
     );
 
     expect(scrollIntoView).toHaveBeenCalledOnce();
-    for (const name of [/copy/i, /download/i, /clear/i]) {
+    for (const name of [/copy/i, /download/i, /block or hunt/i, /clear/i]) {
       expect(screen.getByRole('button', { name })).toBeEnabled();
     }
   });

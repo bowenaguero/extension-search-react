@@ -66,7 +66,7 @@ export default function SearchPanel({
           ref={editorRef}
           className="min-h-0 flex-1 text-sm"
           value={text}
-          placeholder="Paste extension IDs, or text that contains them"
+          placeholder="Paste extension IDs, a log, or an export with hostnames"
           onChange={setText}
         />
         <SubmitButton

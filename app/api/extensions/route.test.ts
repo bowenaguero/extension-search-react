@@ -4,6 +4,12 @@ import { lookupExtensions } from '@/lib/extensions/lookup';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/extensions/lookup', () => ({ lookupExtensions: vi.fn() }));
+vi.mock('@/lib/threats/lists', () => ({
+  loadThreatLists: async () => ({
+    flag: (result: object) => ({ ...result, knownAs: 'Bad' }),
+    unchecked: ['A list'],
+  }),
+}));
 
 const ID = 'abcdefghijklmnopabcdefghijklmnop';
 
@@ -37,7 +43,8 @@ describe('POST /api/extensions', () => {
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
-      results: [{ id: ID, status: 'not_found' }],
+      results: [{ id: ID, status: 'not_found', knownAs: 'Bad' }],
+      uncheckedLists: ['A list'],
     });
     expect(lookupExtensions).toHaveBeenCalledExactlyOnceWith(
       [ID],
