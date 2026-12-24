@@ -1,6 +1,6 @@
 import { useMounted } from '@/hooks/useMounted';
 import { cn } from '@/lib/utils';
-import { Lock } from 'lucide-react';
+import { Loader2, Lock } from 'lucide-react';
 
 interface SubmitButtonProps {
   loading: boolean;
@@ -31,7 +31,12 @@ export default function SubmitButton({
       onClick={onSubmit}
       disabled={disabled || loading || overLimit}
     >
-      {overLimit ? (
+      {loading ? (
+        <>
+          <Loader2 size="1em" className="animate-spin" aria-hidden />
+          Checking the stores…
+        </>
+      ) : overLimit ? (
         <>
           <Lock size="1em" />
           Limit Reached

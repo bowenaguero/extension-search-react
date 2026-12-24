@@ -78,6 +78,27 @@ describe('useExtensionLookup', () => {
     expect(result.current.loading).toBe(false);
   });
 
+  it('keeps the last results until the next lookup answers', async () => {
+    let answer!: (response: Response) => void;
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn(() => new Promise<Response>((resolve) => (answer = resolve)))
+        .mockResolvedValueOnce(
+          Response.json({ results: RESULTS, uncheckedLists: [] }),
+        ),
+    );
+    const { result } = setup(ID);
+    await act(() => result.current.submit());
+
+    act(() => void result.current.submit());
+    expect(result.current).toMatchObject({ results: RESULTS, loading: true });
+
+    await act(async () => answer(new Response(null, { status: 500 })));
+    expect(result.current).toMatchObject({ results: [], loading: false });
+    expect(result.current.error).toEqual(expect.any(String));
+  });
+
   it('says to wait when there were too many lookups', async () => {
     vi.stubGlobal(
       'fetch',
